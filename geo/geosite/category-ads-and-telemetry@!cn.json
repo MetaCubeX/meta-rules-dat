@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "dt.dbankcloud.ru",
+        "htrace.wetvinfo.com",
+        "analytics.tiktok.com",
+        "htrace.wetvinfo.com"
+      ]
+    }
+  ]
+}
