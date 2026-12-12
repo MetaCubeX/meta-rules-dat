@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "reckittbenckiser.cn",
+        "reckittbenckiser.com.cn",
+        "veet.cn",
+        "veet.com.cn",
+        "calgon.cn",
+        "clearasil.cn",
+        "clearasil.com.cn",
+        "durex.com.cn",
+        "durexchina.com.cn",
+        "lovesexdurex.cn",
+        "dishwashingexpert.com.cn",
+        "finish.com.cn",
+        "airwick.com.cn",
+        "enfinitas.com.cn",
+        "meadjohnson.com.cn",
+        "strepsils.cn",
+        "strepsils.com.cn",
+        "aerogard.com.cn",
+        "dettol.com.cn",
+        "vanish.cn",
+        "woolite.cn",
+        "woolite.com.cn",
+        "lysol.cn",
+        "lysol.com.cn",
+        "mortein.cn",
+        "movefree.cn",
+        "nurofen.cn",
+        "nurofen.com.cn"
+      ]
+    }
+  ]
+}
