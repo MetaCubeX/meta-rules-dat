@@ -285,7 +285,8 @@ jobs:
           unzip 7z-zstd.zip -d 7z-zstd
           chmod +x 7z-zstd/7z
           cd meta-rule
-          ../7z-zstd/7z a ../BundleMRS.7z -m0=zstd -mx=22 -r *.mrs
+          ../7z-zstd/7z a ../BundleMRS.7z -m0=zstd -mx=22 -mhc=off -r *.mrs
+          SEVENZIP=../7z-zstd/7z go run ../resouces/7z-zstd-header.go ../BundleMRS.7z
 
       - name: Move and zip files
         run: |
