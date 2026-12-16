@@ -281,10 +281,11 @@ jobs:
 
       - name: Build BundleMRS.7z
         run: |
-          sudo apt-get update
-          sudo apt-get install -y p7zip-full
+          wget https://github.com/mcmilk/7-Zip-zstd/releases/download/v26.05-v1.5.7-R1/linux-clang-x64.zip -O 7z-zstd.zip
+          unzip 7z-zstd.zip -d 7z-zstd
+          chmod +x 7z-zstd/7z
           cd meta-rule
-          7z a ../BundleMRS.7z -mx=1 -r *.mrs
+          ../7z-zstd/7z a ../BundleMRS.7z -m0=zstd -mx=22 -r *.mrs
 
       - name: Move and zip files
         run: |
