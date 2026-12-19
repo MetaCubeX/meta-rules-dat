@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "midea.com",
+        "irsnp.com",
+        "littleswan.com",
+        "mdcdn.cn",
+        "meizgd.com",
+        "midea.cn",
+        "mideaepayuat.com",
+        "msmartlife.cn",
+        "msmartlife.com",
+        "smartmidea.net",
+        "xiaomaigui.com",
+        "hualingdq.com.cn",
+        "midea.com.cn"
+      ]
+    }
+  ]
+}
