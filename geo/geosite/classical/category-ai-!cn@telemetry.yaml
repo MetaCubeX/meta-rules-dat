@@ -1,0 +1,10 @@
+payload:
+    - DOMAIN,browser-intake-datadoghq.com
+    - DOMAIN,o207216.ingest.sentry.io
+    - DOMAIN,o207216.ingest.us.sentry.io
+    - DOMAIN,o33249.ingest.sentry.io
+    - DOMAIN,o33249.ingest.us.sentry.io
+    - DOMAIN,http-intake.logs.us5.datadoghq.com
+    - DOMAIN,o1158394.ingest.us.sentry.io
+    - DOMAIN,copilot-telemetry-service.githubusercontent.com
+    - DOMAIN,copilot-telemetry.githubusercontent.com
