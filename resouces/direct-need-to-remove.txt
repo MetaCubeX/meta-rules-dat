@@ -27,6 +27,7 @@ nytlog.com
 shuangtv.net
 suppig.net
 top
+weather.com
 xclient.info
 xjp.cc
 yanghengjun.com
