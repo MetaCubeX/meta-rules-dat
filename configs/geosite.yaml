@@ -1,0 +1,71 @@
+base: ./community/data
+
+rules:
+  cn:
+    from:
+      - base: cn
+      - url: https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf
+        format: dnsmasq
+    exclude:
+      files: [./patches/cn-remove.txt]
+    min_entries: 50000
+
+  geolocation-!cn:
+    from:
+      - base: geolocation-!cn
+      - include: gfw
+    add:
+      - ipleak.net
+      - browserleaks.org
+    exclude:
+      attrs: [cn]
+      suffixes: [.cn]
+
+  google-cn:
+    from:
+      - url: https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/google.china.conf
+        format: dnsmasq
+        as_full: true
+
+  apple-cn:
+    from:
+      - url: https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/apple.china.conf
+        format: dnsmasq
+        as_full: true
+
+  gfw:
+    from:
+      - file: ./gfwlist2dnsmasq/temp-gfwlist.txt
+
+  win-spy:
+    from:
+      - url: https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/spy.txt
+        format: hosts
+
+  win-update:
+    from:
+      - url: https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/update.txt
+        format: hosts
+
+  win-extra:
+    from:
+      - url: https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/extra.txt
+        format: hosts
+
+  biliintl:
+    from:
+      - url: https://raw.githubusercontent.com/xishang0128/rules/main/biliintl.list
+
+  sharepoint:
+    from:
+      - url: https://raw.githubusercontent.com/xishang0128/rules/main/sharepoint.list
+
+  httpdns:
+    from:
+      - base: category-httpdns-cn
+
+  tracker:
+    from:
+      - base: category-pt
+      - url: https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/all.txt
+        format: tracker

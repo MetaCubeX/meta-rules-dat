@@ -1,0 +1,62 @@
+rules:
+  abema:
+    from: [{ file: ./community/data/abema }]
+  apple:
+    from: [{ file: ./community/data/apple }]
+  applemusic:
+    from: [{ file: ./community/data/apple-music }]
+  bahamut:
+    from: [{ file: ./community/data/bahamut }]
+  bilibili:
+    from: [{ file: ./community/data/bilibili }]
+  biliintl:
+    from: [{ url: https://raw.githubusercontent.com/xishang0128/rules/main/biliintl.list }]
+  cloudflare:
+    from: [{ file: ./community/data/cloudflare }]
+  cn:
+    from: [{ file: ./community/data/cn }]
+    min_entries: 5000
+  ehentai:
+    from: [{ file: ./community/data/ehentai }]
+  github:
+    from: [{ file: ./community/data/github }]
+  google:
+    from: [{ file: ./community/data/google }]
+  microsoft:
+    from: [{ file: ./community/data/microsoft }]
+  netflix:
+    from: [{ file: ./community/data/netflix }]
+  onedrive:
+    from: [{ file: ./community/data/onedrive }]
+  openai:
+    from: [{ file: ./community/data/openai }]
+  pixiv:
+    from: [{ file: ./community/data/pixiv }]
+  private:
+    from: [{ file: ./community/data/private }]
+  proxymedia:
+    from: [{ file: ./community/data/category-entertainment }]
+  spotify:
+    from: [{ file: ./community/data/spotify }]
+  telegram:
+    from: [{ file: ./community/data/telegram }]
+  tiktok:
+    from: [{ file: ./community/data/tiktok }]
+  twitter:
+    from: [{ file: ./community/data/twitter }]
+  youtube:
+    from: [{ file: ./community/data/youtube }]
+
+  proxy:
+    from:
+      - file: ./gfwlist2dnsmasq/temp-gfwlist.txt
+      - include: google
+      - include: github
+      - include: netflix
+    add:
+      - ipleak.net
+      - browserleaks.org
+    exclude:
+      attrs: [cn]
+      suffixes: [.cn]
+    min_entries: 1000

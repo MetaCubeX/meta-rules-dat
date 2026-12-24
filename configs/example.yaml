@@ -1,0 +1,69 @@
+# Reference schema for building a geosite .dat file:
+#   go run . -c ./configs/example.yaml -o ./example.dat
+#
+# All categories are automatically deduplicated for redundant subdomains
+# (preserving @attrs, regexp, and keyword entries) and sorted deterministically.
+
+# Optional v2fly/domain-list-community data directory.
+# Categories not listed under rules are copied from base as-is.
+# Categories listed under rules replace the same-named base category unless
+# they explicitly include `- base: <name>`.
+base: ./community/data
+
+rules:
+  # Extend a base category with a remote dnsmasq list and exclude domains from a file.
+  cn:
+    from:
+      - base: cn
+      - url: https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf
+        format: dnsmasq
+    exclude:
+      files: [./patches/cn-remove.txt]
+    # Fail the build if final entry count drops below this threshold.
+    min_entries: 50000
+
+  # Combine a base category with another rule in this file, add inline entries,
+  # and filter by exact domain, v2fly attribute, or domain suffix.
+  geolocation-!cn:
+    from:
+      - base: geolocation-!cn
+      - include: gfw
+    add:
+      - example.com
+      - full:exact.example.org
+      - keyword:example-kw
+      - regexp:^sub\.[0-9]+\.example\.net$
+    exclude:
+      domains: [unwanted.example.com]
+      attrs: [cn]
+      suffixes: [.cn]
+
+  # Convert domain entries from a source into full: exact matches.
+  google-cn:
+    from:
+      - url: https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/google.china.conf
+        format: dnsmasq
+        as_full: true
+
+  # Local v2fly or plain domain file (default format is v2fly; sibling include:
+  # directives inside the file are resolved from the file's parent directory).
+  gfw:
+    from:
+      - file: ./gfwlist2dnsmasq/temp-gfwlist.txt
+
+  # Supported explicit formats: v2fly (default), dnsmasq, hosts, tracker.
+  win-spy:
+    from:
+      - url: https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/spy.txt
+        format: hosts
+
+  tracker:
+    from:
+      - base: category-pt
+      - url: https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/all.txt
+        format: tracker
+
+  # Alias an existing base category under a different name.
+  httpdns:
+    from:
+      - base: category-httpdns-cn
