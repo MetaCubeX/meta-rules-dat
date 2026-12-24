@@ -9,8 +9,14 @@ import (
 
 	"github.com/MetaCubeX/meta-rules-dat/internal/config"
 	"github.com/MetaCubeX/meta-rules-dat/internal/parser"
-	"github.com/MetaCubeX/meta-rules-dat/internal/source"
 )
+
+// Fetcher retrieves remote rule lists and local files for Build.
+type Fetcher interface {
+	Prefetch(ctx context.Context, urls []string) error
+	FetchURL(ctx context.Context, rawURL string) ([]byte, error)
+	ReadFile(path string) ([]byte, error)
+}
 
 // Site is a compiled, sorted geosite category ready for serialization.
 type Site struct {
@@ -28,7 +34,7 @@ type BuildResult struct {
 type builder struct {
 	ctx        context.Context
 	cfg        *config.Config
-	fetcher    *source.Fetcher
+	fetcher    Fetcher
 	baseDir    *parser.V2FlyDir
 	rulesByKey map[string]config.Rule
 
@@ -42,7 +48,7 @@ type resolvedRule struct {
 }
 
 // Build executes the full config-driven rule pipeline and returns sorted sites.
-func Build(ctx context.Context, cfg *config.Config, fetcher *source.Fetcher) (*BuildResult, error) {
+func Build(ctx context.Context, cfg *config.Config, fetcher Fetcher) (*BuildResult, error) {
 	if err := fetcher.Prefetch(ctx, cfg.RemoteURLs()); err != nil {
 		return nil, err
 	}

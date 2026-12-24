@@ -2,6 +2,7 @@ package processor
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -9,8 +10,29 @@ import (
 
 	"github.com/MetaCubeX/meta-rules-dat/internal/config"
 	"github.com/MetaCubeX/meta-rules-dat/internal/parser"
-	"github.com/MetaCubeX/meta-rules-dat/internal/source"
 )
+
+type stubFetcher struct {
+	urls       map[string][]byte
+	prefetched []string
+}
+
+func (s *stubFetcher) Prefetch(_ context.Context, urls []string) error {
+	s.prefetched = append([]string(nil), urls...)
+	return nil
+}
+
+func (s *stubFetcher) FetchURL(_ context.Context, rawURL string) ([]byte, error) {
+	data, ok := s.urls[rawURL]
+	if !ok {
+		return nil, fmt.Errorf("unexpected URL %q", rawURL)
+	}
+	return data, nil
+}
+
+func (s *stubFetcher) ReadFile(path string) ([]byte, error) {
+	return os.ReadFile(path)
+}
 
 func TestPolishAttributeSemantics(t *testing.T) {
 	lines := []string{
@@ -98,7 +120,7 @@ func TestBuildPipeline(t *testing.T) {
 		},
 	}
 
-	res, err := Build(context.Background(), cfg, source.NewFetcher(nil))
+	res, err := Build(context.Background(), cfg, &stubFetcher{})
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
@@ -135,7 +157,7 @@ func TestBuildMinEntriesFailure(t *testing.T) {
 			},
 		},
 	}
-	if _, err := Build(context.Background(), cfg, source.NewFetcher(nil)); err == nil {
+	if _, err := Build(context.Background(), cfg, &stubFetcher{}); err == nil {
 		t.Fatal("expected min_entries error, got nil")
 	}
 }
@@ -147,7 +169,32 @@ func TestBuildCircularIncludeFailure(t *testing.T) {
 			"b": {From: []config.Source{{Include: "a"}}},
 		},
 	}
-	if _, err := Build(context.Background(), cfg, source.NewFetcher(nil)); err == nil {
+	if _, err := Build(context.Background(), cfg, &stubFetcher{}); err == nil {
 		t.Fatal("expected circular include error, got nil")
+	}
+}
+
+func TestBuildURLSource(t *testing.T) {
+	const rawURL = "https://example.invalid/china.conf"
+	fetcher := &stubFetcher{
+		urls: map[string][]byte{
+			rawURL: []byte("server=/example.cn/114.114.114.114\n"),
+		},
+	}
+	cfg := &config.Config{
+		Rules: map[string]config.Rule{
+			"cn": {From: []config.Source{{URL: rawURL, Format: config.FormatDnsmasq}}},
+		},
+	}
+
+	res, err := Build(context.Background(), cfg, fetcher)
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	if !slices.Equal(fetcher.prefetched, []string{rawURL}) {
+		t.Fatalf("prefetched = %v, want [%s]", fetcher.prefetched, rawURL)
+	}
+	if len(res.Sites) != 1 || len(res.Sites[0].Entries) != 1 || res.Sites[0].Entries[0].Plain != "domain:example.cn" {
+		t.Fatalf("unexpected sites: %+v", res.Sites)
 	}
 }

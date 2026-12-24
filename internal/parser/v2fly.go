@@ -1,7 +1,6 @@
 package parser
 
 import (
-	"bufio"
 	"fmt"
 	"io"
 	"os"
@@ -38,6 +37,7 @@ func LoadV2FlyDir(dir string) (*V2FlyDir, error) {
 		lists: make(map[string]*parsedV2FlyList),
 	}
 
+	seenFiles := make(map[string]string)
 	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -49,6 +49,10 @@ func LoadV2FlyDir(dir string) (*V2FlyDir, error) {
 		if !config.IsValidSiteName(listName) {
 			return fmt.Errorf("invalid v2fly list name %q in %q", listName, path)
 		}
+		if prev, dup := seenFiles[listName]; dup {
+			return fmt.Errorf("duplicate v2fly list %q: %q and %q", listName, prev, path)
+		}
+		seenFiles[listName] = path
 		return d.loadFile(listName, path)
 	})
 	if err != nil {
@@ -119,6 +123,10 @@ func (d *V2FlyDir) resolve(name string) (*parsedV2FlyList, error) {
 	if !ok {
 		return nil, fmt.Errorf("list %q not found", name)
 	}
+	return resolveList(name, pl, d.resolve)
+}
+
+func resolveList(name string, pl *parsedV2FlyList, resolveChild func(source string) (*parsedV2FlyList, error)) (*parsedV2FlyList, error) {
 	if pl.resolved {
 		return pl, nil
 	}
@@ -133,7 +141,7 @@ func (d *V2FlyDir) resolve(name string) (*parsedV2FlyList, error) {
 		rough[e.Plain] = e
 	}
 	for _, inc := range pl.inclusions {
-		ipl, err := d.resolve(inc.source)
+		ipl, err := resolveChild(inc.source)
 		if err != nil {
 			return nil, fmt.Errorf("resolve inclusion %q: %w", inc.source, err)
 		}
@@ -182,55 +190,28 @@ func (l *lazyV2FlyLoader) resolveFile(path string) (*parsedV2FlyList, error) {
 }
 
 func (l *lazyV2FlyLoader) resolveByKey(key, path string) (*parsedV2FlyList, error) {
-	if pl, ok := l.lists[key]; ok {
-		if pl.resolved {
-			return pl, nil
-		}
-		if pl.resolving {
-			return nil, fmt.Errorf("circular inclusion in %q", key)
-		}
-	}
-
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("open v2fly file %q: %w", path, err)
-	}
-	entries, incs, _, parseErr := parseV2FlyStream(f, path, false)
-	f.Close()
-	if parseErr != nil {
-		return nil, parseErr
-	}
-
-	pl := &parsedV2FlyList{
-		entries:    entries,
-		inclusions: incs,
-		resolving:  true,
-	}
-	l.lists[key] = pl
-	defer func() { pl.resolving = false }()
-
-	rough := make(map[string]*Entry, len(pl.entries))
-	for _, e := range pl.entries {
-		rough[e.Plain] = e
-	}
-	for _, inc := range pl.inclusions {
-		// v2fly data filenames are lowercase (e.g. "geolocation-cn").
-		incPath := filepath.Join(l.dir, strings.ToLower(inc.source))
-		ipl, err := l.resolveByKey(inc.source, incPath)
+	pl, ok := l.lists[key]
+	if !ok {
+		f, err := os.Open(path)
 		if err != nil {
-			return nil, fmt.Errorf("resolve inclusion %q from %q: %w", inc.source, path, err)
+			return nil, fmt.Errorf("open v2fly file %q: %w", path, err)
 		}
-		isFullInc := len(inc.mustAttrs) == 0 && len(inc.banAttrs) == 0
-		for _, ie := range ipl.roughEntries {
-			if isFullInc || matchesAttrFilter(ie, inc) {
-				rough[ie.Plain] = ie
-			}
+		entries, incs, _, parseErr := parseV2FlyStream(f, path, false)
+		f.Close()
+		if parseErr != nil {
+			return nil, parseErr
 		}
+		pl = &parsedV2FlyList{
+			entries:    entries,
+			inclusions: incs,
+		}
+		l.lists[key] = pl
 	}
-
-	pl.roughEntries = rough
-	pl.resolved = true
-	return pl, nil
+	return resolveList(key, pl, func(source string) (*parsedV2FlyList, error) {
+		// v2fly data filenames are lowercase (e.g. "geolocation-cn").
+		incPath := filepath.Join(l.dir, strings.ToLower(source))
+		return l.resolveByKey(source, incPath)
+	})
 }
 
 // ParseV2Fly parses standalone v2fly rule text without include: resolution.
@@ -265,9 +246,7 @@ func parseV2FlyStream(r io.Reader, sourceName string, allowAffiliations bool) ([
 	var incs []*inclusion
 	var affMap map[string][]*Entry
 
-	scanner := bufio.NewScanner(r)
-	// Raise buffer limit for long regex lines.
-	scanner.Buffer(make([]byte, 64*1024), 1024*1024)
+	scanner := newLineScanner(r)
 	lineIdx := 0
 	for scanner.Scan() {
 		lineIdx++

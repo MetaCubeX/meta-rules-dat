@@ -82,6 +82,20 @@ func TestV2FlyCycleDetection(t *testing.T) {
 	}
 }
 
+func TestV2FlyDirDuplicateListError(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.WriteFile(filepath.Join(dir, "dup"), []byte("a.example.com\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(sub, "dup"), []byte("b.example.com\n"), 0o644)
+
+	if _, err := LoadV2FlyDir(dir); err == nil {
+		t.Fatal("expected duplicate list error from LoadV2FlyDir, got nil")
+	}
+}
+
 func TestLoadV2FlyFileResolvesSiblingIncludes(t *testing.T) {
 	dir := t.TempDir()
 	_ = os.WriteFile(filepath.Join(dir, "child"), []byte("foo.cn @cn\nbar.com @!cn\n"), 0o644)
@@ -122,14 +136,14 @@ address=/ignored.com/0.0.0.0
 0.0.0.0 telemetry.microsoft.com # inline
 127.0.0.1 localhost
 0.0.0.0 0.0.0.0
-127.0.0.1 ADS.MSN.COM
+127.0.0.1 ADS.MSN.COM alias.msn.com localhost
 ::1 ipv6.ignored
 `
 	hs, err := ParseHosts(strings.NewReader(hostsInput), "hosts")
 	if err != nil {
 		t.Fatalf("ParseHosts: %v", err)
 	}
-	if len(hs) != 2 || hs[0].Value != "telemetry.microsoft.com" || hs[1].Value != "ads.msn.com" {
+	if len(hs) != 3 || hs[0].Value != "telemetry.microsoft.com" || hs[1].Value != "ads.msn.com" || hs[2].Value != "alias.msn.com" {
 		t.Fatalf("unexpected hosts output: %+v", hs)
 	}
 
