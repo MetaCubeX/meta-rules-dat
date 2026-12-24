@@ -21,22 +21,22 @@ jobs:
         shell: bash
 
       - name: Checkout the current repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout v2fly/domain-list-community
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: v2fly/domain-list-community
           path: community
 
       - name: Checkout MetaCubeX/meta-rules-converter
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: MetaCubeX/meta-rules-converter
           path: convert
 
       - name: Checkout cokebar/gfwlist2dnsmasq
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: cokebar/gfwlist2dnsmasq
           path: gfwlist2dnsmasq
