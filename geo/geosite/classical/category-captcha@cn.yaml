@@ -1,0 +1,4 @@
+payload:
+    - DOMAIN-SUFFIX,challenges.cloudflare-cn.com
+    - DOMAIN-SUFFIX,recaptcha-cn.net
+    - DOMAIN-SUFFIX,recaptcha.net

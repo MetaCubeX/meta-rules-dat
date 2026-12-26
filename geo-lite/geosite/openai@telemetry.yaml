@@ -1,0 +1,6 @@
+payload:
+    - browser-intake-datadoghq.com
+    - o207216.ingest.sentry.io
+    - o207216.ingest.us.sentry.io
+    - o33249.ingest.sentry.io
+    - o33249.ingest.us.sentry.io
