@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "bybit-exchange.github.io",
+        "bybit.ada.support"
+      ],
+      "domain_suffix": [
+        "byabcde.com",
+        "byapis.com",
+        "byapps.net",
+        "bybdc6.com",
+        "bybit-global.com",
+        "bybit.biz",
+        "bybit.cloud",
+        "bybit.com",
+        "bybit.eu",
+        "bybit.kz",
+        "bybit.org",
+        "bybitglobal.com",
+        "bycbe.com",
+        "bycsi.com",
+        "byd3c3.com",
+        "bymj.io",
+        "bytick.com",
+        "ffbbbdc6d3c353211fe2ba39c9f744cd.com",
+        "ffe390afd658c19dcbf707e0597b846d.de",
+        "wsot2022.com"
+      ]
+    }
+  ]
+}
