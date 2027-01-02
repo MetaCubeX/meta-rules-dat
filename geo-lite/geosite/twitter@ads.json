@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "ads-api.twitter.com",
+        "o30969.ingest.us.sentry.io"
+      ],
+      "domain_suffix": "ads-twitter.com"
+    }
+  ]
+}

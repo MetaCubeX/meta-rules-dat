@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": "o30969.ingest.us.sentry.io"
+    }
+  ]
+}

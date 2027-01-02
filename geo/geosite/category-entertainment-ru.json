@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "kp-config-smart-tv.akamaized.net",
+        "kp-configs-smart-tv.s3.eu-central-1.amazonaws.com"
+      ],
+      "domain_suffix": [
+        "24h.tv",
+        "amediateka.ru",
+        "beeline.tv",
+        "cdnvideo.ru",
+        "cdnvideohub.com",
+        "delta-dubbing.online",
+        "ivi.ru",
+        "ivi.tv",
+        "ivicdn.tv",
+        "kinescopecdn.net",
+        "kinopoisk-ru.clstorage.net",
+        "kinopoisk.ru",
+        "kinorium.com",
+        "kp.yandex.net",
+        "more.tv",
+        "okko.sport",
+        "okko.tv",
+        "okkoapi.tv",
+        "playfamily.ru",
+        "premier.one",
+        "promodj.com",
+        "restream-media.net",
+        "restream.ru",
+        "rtbcdn.ru",
+        "rutube.ru",
+        "rutube.sport",
+        "rutubelist.ru",
+        "smotreshka.tv",
+        "start.ru",
+        "trbcdn.net",
+        "tvigle.ru",
+        "viju.ru",
+        "volna.top",
+        "wink.am",
+        "wink.ru"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "aidaxue.com",
+        "aifuwus.com",
+        "changyan.com",
+        "ets100.com",
+        "iflydocs.com",
+        "iflyhealth.com",
+        "iflyink.com",
+        "iflynote.com",
+        "iflypix.com",
+        "iflyrec.com",
+        "iflyresearch.com",
+        "iflysec.com",
+        "iflytek.com",
+        "openstorage.cn",
+        "voicecloud.cn",
+        "xf-yun.com",
+        "xfinfr.com",
+        "xfyousheng.com",
+        "xfyun.cn",
+        "xunfei.cn",
+        "xunfeihealthcare.com",
+        "xunfeixxj.com",
+        "zhixue.com"
+      ]
+    }
+  ]
+}
